@@ -104,6 +104,8 @@ public class OpaAuthorizationHandler : AuthorizationHandler<OpaRequirement>
                     permissionSet.Add("kitchen_stock");
                     permissionSet.Add("read_metrics");
                     permissionSet.Add("generate_presigned_url");
+                    permissionSet.Add("manage_roles");
+                    permissionSet.Add("manage_staff");
                     break;
                 case "owner":
                 case "admin":
@@ -113,6 +115,8 @@ public class OpaAuthorizationHandler : AuthorizationHandler<OpaRequirement>
                     permissionSet.Add("kitchen_stock");
                     permissionSet.Add("read_metrics");
                     permissionSet.Add("generate_presigned_url");
+                    permissionSet.Add("manage_roles");
+                    permissionSet.Add("manage_staff");
                     break;
                 case "cook":
                     permissionSet.Add("kitchen_stock");
