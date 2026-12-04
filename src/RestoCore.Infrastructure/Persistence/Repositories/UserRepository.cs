@@ -22,6 +22,13 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.Email == normalizedEmail && u.IsActive, cancellationToken);
     }
 
+    public async Task<User?> GetUserByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+    }
+
     public async Task<bool> UserExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();

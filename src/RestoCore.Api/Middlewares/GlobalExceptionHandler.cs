@@ -39,10 +39,12 @@ public class GlobalExceptionHandler : IExceptionHandler
                 notFoundEx.Message,
                 "RESOURCE_NOT_FOUND"
             ),
-            UnauthorizedAccessException => (
+            UnauthorizedAccessException unauthEx => (
                 StatusCodes.Status403Forbidden,
                 "Forbidden",
-                "You do not have permission to perform this operation.",
+                string.IsNullOrWhiteSpace(unauthEx.Message)
+                    ? "You do not have permission to perform this operation."
+                    : unauthEx.Message,
                 "FORBIDDEN"
             ),
             InvalidOperationException opEx => (

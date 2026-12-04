@@ -104,6 +104,24 @@ public static class DatabaseSeeder
                 CONSTRAINT "FK_hourly_menu_traffic_summaries_tenants_TenantId" FOREIGN KEY ("TenantId") REFERENCES tenants ("Id") ON DELETE CASCADE
             );
             CREATE UNIQUE INDEX IF NOT EXISTS "IX_hourly_menu_traffic_summaries_TenantId_DateUtc_HourOfDay" ON hourly_menu_traffic_summaries ("TenantId", "DateUtc", "HourOfDay");
+
+            CREATE TABLE IF NOT EXISTS roles (
+                "Id" uuid NOT NULL,
+                "TenantId" uuid NULL,
+                "Key" character varying(80) NOT NULL,
+                "Name" character varying(100) NOT NULL,
+                "Description" character varying(250),
+                "Permissions" text[] NOT NULL,
+                "IsSystem" boolean NOT NULL DEFAULT false,
+                "IsTemplate" boolean NOT NULL DEFAULT false,
+                "TemplateKey" character varying(80),
+                "CreatedAt" timestamp with time zone NOT NULL,
+                "UpdatedAt" timestamp with time zone NOT NULL,
+                CONSTRAINT "PK_roles" PRIMARY KEY ("Id"),
+                CONSTRAINT "FK_roles_tenants_TenantId" FOREIGN KEY ("TenantId") REFERENCES tenants ("Id") ON DELETE CASCADE
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_roles_TenantId_Key" ON roles ("TenantId", "Key") WHERE "TenantId" IS NOT NULL;
+            CREATE UNIQUE INDEX IF NOT EXISTS "IX_roles_Key_Template" ON roles ("Key") WHERE "TenantId" IS NULL AND "IsTemplate" = true;
             """;
 
         await context.Database.ExecuteSqlRawAsync(ensureSchemaSql, cancellationToken);
@@ -384,6 +402,51 @@ public static class DatabaseSeeder
 
             await context.SaveChangesAsync(cancellationToken);
         }
+
+        // 6. Seed Global Role Templates and Tenant Base System Role
+        var existingTemplates = await context.Roles
+            .IgnoreQueryFilters()
+            .Where(r => r.IsTemplate && r.TenantId == null)
+            .Select(r => r.Key)
+            .ToListAsync(cancellationToken);
+
+        foreach (var tpl in RestoCore.Application.Features.Roles.PermissionCatalog.DefaultTemplates)
+        {
+            if (!existingTemplates.Contains(tpl.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                context.Roles.Add(new Role
+                {
+                    TenantId = null,
+                    Key = tpl.Key,
+                    Name = tpl.Name,
+                    Description = tpl.Description,
+                    Permissions = tpl.Permissions,
+                    IsSystem = false,
+                    IsTemplate = true,
+                    TemplateKey = tpl.Key
+                });
+            }
+        }
+
+        var hasOwnerRole = await context.Roles
+            .IgnoreQueryFilters()
+            .AnyAsync(r => r.TenantId == tenant.Id && !r.IsTemplate && r.Key == "owner", cancellationToken);
+
+        if (!hasOwnerRole)
+        {
+            context.Roles.Add(new Role
+            {
+                TenantId = tenant.Id,
+                Key = "owner",
+                Name = "Dueño",
+                Description = "Rol propietario del restaurante con acceso completo.",
+                Permissions = RestoCore.Application.Features.Roles.PermissionCatalog.AllKeys,
+                IsSystem = true,
+                IsTemplate = false
+            });
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Database seeding completed successfully.");
     }

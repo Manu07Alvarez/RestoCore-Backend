@@ -33,7 +33,8 @@ public static class AuthEndpoints
                         Id: authenticatedUser.Id,
                         Email: authenticatedUser.Email,
                         Name: authenticatedUser.Name,
-                        Role: authenticatedUser.PrimaryRole
+                        Role: authenticatedUser.PrimaryRole,
+                        Permissions: authenticatedUser.Permissions
                     )
                 ));
             }
@@ -56,6 +57,7 @@ public static class AuthEndpoints
             var name = user.FindFirst(ClaimTypes.Name)?.Value;
             var tenantId = user.FindFirst("tenant_id")?.Value;
             var roles = user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray();
+            var permissions = user.FindAll("permission").Select(c => c.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
             return Results.Ok(new
             {
@@ -63,7 +65,8 @@ public static class AuthEndpoints
                 email,
                 name,
                 tenantId,
-                roles
+                roles,
+                permissions
             });
         })
         .RequireAuthorization()
@@ -108,6 +111,11 @@ public static class AuthEndpoints
             claims.Add(new Claim("role", role));
         }
 
+        foreach (var permission in user.Permissions)
+        {
+            claims.Add(new Claim("permission", permission));
+        }
+
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
@@ -129,7 +137,8 @@ public record UserProfileResponse(
     string Id,
     string Email,
     string Name,
-    string Role
+    string Role,
+    string[]? Permissions = null
 );
 
 public record LoginResponse(

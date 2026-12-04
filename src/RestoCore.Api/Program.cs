@@ -199,6 +199,7 @@ builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.
 builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.ITenantRepository, RestoCore.Infrastructure.Persistence.Repositories.TenantRepository>();
 builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.IOrderRepository, RestoCore.Infrastructure.Persistence.Repositories.OrderRepository>();
 builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.IUserRepository, RestoCore.Infrastructure.Persistence.Repositories.UserRepository>();
+builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.IRoleRepository, RestoCore.Infrastructure.Persistence.Repositories.RoleRepository>();
 builder.Services.AddScoped<RestoCore.Application.Common.Interfaces.Repositories.IAnalyticsRepository, RestoCore.Infrastructure.Persistence.Repositories.AnalyticsRepository>();
 builder.Services.AddSingleton<IAnalyticsEventQueue, RestoCore.Infrastructure.Messaging.AnalyticsEventQueue>();
 builder.Services.AddScoped<IOrderQueueService, RestoCore.Infrastructure.Messaging.RedisOrderQueueService>();
@@ -226,6 +227,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KitchenOnly", policy => policy.Requirements.Add(new OpaRequirement("kitchen_stock")));
     options.AddPolicy("KitchenStock", policy => policy.Requirements.Add(new OpaRequirement("kitchen_stock")));
     options.AddPolicy("StorageUpload", policy => policy.Requirements.Add(new OpaRequirement("generate_presigned_url")));
+    options.AddPolicy("ManageRoles", policy => policy.Requirements.Add(new OpaRequirement("manage_roles")));
+    options.AddPolicy("ManageStaff", policy => policy.Requirements.Add(new OpaRequirement("manage_staff")));
     options.AddPolicy("SuperAdminOnly", policy => policy.Requirements.Add(new OpaRequirement("manage_tenants")));
 });
 
@@ -311,6 +314,7 @@ app.MapAdminProfileEndpoints();
 app.MapAdminMenuLayoutEndpoints();
 app.MapKitchenEndpoints();
 app.MapAdminTenantEndpoints();
+app.MapAdminRoleEndpoints();
 app.MapAdminTableEndpoints();
 app.MapStorageEndpoints();
 app.MapOrderEndpoints();

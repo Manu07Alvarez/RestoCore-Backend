@@ -64,3 +64,9 @@ allow if {
     role == "waiter"
     input.action in ["read_tables", "create_order", "read_orders", "update_order_status"]
 }
+
+# Dynamic Custom Role Permissions (Tenant-Scoped)
+allow if {
+    input.user.tenant_id == input.resource.tenant_id
+    input.action in input.user.permissions
+}

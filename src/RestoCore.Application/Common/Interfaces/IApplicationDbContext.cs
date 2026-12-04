@@ -13,6 +13,7 @@ public interface IApplicationDbContext
     DbSet<Table> Tables { get; }
     DbSet<MenuPublishJob> MenuPublishJobs { get; }
     DbSet<User> Users { get; }
+    DbSet<Role> Roles { get; }
     DbSet<DailyMenuTrafficSummary> DailyMenuTrafficSummaries { get; }
     DbSet<DailyItemViewSummary> DailyItemViewSummaries { get; }
     DbSet<DailyCategoryInteractionSummary> DailyCategoryInteractionSummaries { get; }
